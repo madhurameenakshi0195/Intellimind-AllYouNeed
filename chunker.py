@@ -11,18 +11,50 @@ def chunk_text(
     if overlap < 0 or overlap >= chunk_size:
         raise ValueError("Overlap must be smaller than chunk size")
 
+    paragraphs = text.split("\n\n")
+
     chunks = []
+    current_chunk = ""
 
-    start = 0
+    for paragraph in paragraphs:
 
-    while start < len(text):
+        paragraph = paragraph.strip()
 
-        end = start + chunk_size
+        if not paragraph:
+            continue
 
-        chunk = text[start:end]
+        if len(paragraph) > chunk_size:
 
-        chunks.append(chunk)
+            if current_chunk:
+                chunks.append(current_chunk)
+                current_chunk = ""
 
-        start += chunk_size - overlap
+            start = 0
+
+            while start < len(paragraph):
+
+                end = start + chunk_size
+
+                chunks.append(paragraph[start:end])
+
+                start += chunk_size - overlap
+
+            continue
+
+        if len(current_chunk) + len(paragraph) + 2 <= chunk_size:
+
+            if current_chunk:
+                current_chunk += "\n\n"
+
+            current_chunk += paragraph
+
+        else:
+            if current_chunk:
+                chunks.append(current_chunk)
+
+            current_chunk = paragraph
+
+    if current_chunk:
+        chunks.append(current_chunk)
 
     return chunks
